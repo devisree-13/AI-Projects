@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Tic Tac Toe – Minimax Simulator</title>
+
+<style>
+    
+    body {
+        font-family: "Segoe UI", Arial, sans-serif;
+        background-color: #f7f9fc;
+        margin: 20px;
+        color: #2c2c2c;
+    }
+
+    h1 {
+        text-align: center;
+        color: #1f3a5f;
+        letter-spacing: 1px;
+    }
+
+    h2 {
+        color: #2f5d8a;
+        margin-bottom: 8px;
+    }
+
+    .section {
+        background: #ffffff;
+        padding: 18px;
+        margin-bottom: 22px;
+        border-radius: 8px;
+        border-left: 6px solid #8fbcd4;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.06);
+    }
+
+    .board {
+        display: grid;
+        grid-template-columns: repeat(3, 100px);
+        gap: 10px;
+        justify-content: center;
+        margin: 25px auto;
+    }
+
+    button {
+        width: 100px;
+        height: 100px;
+        font-size: 36px;
+        cursor: pointer;
+        background-color: #eef3f8;
+        border-radius: 10px;
+        border: 2px solid #b7c6d4;
+        color: #1f3a5f;
+        transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    button:hover {
+        background-color: #dbe8f3;
+        transform: scale(1.03);
+    }
+
+    .info {
+        text-align: center;
+        font-weight: 600;
+        color: #5a2d2d;
+        margin-top: 10px;
+    }
+
+    .note {
+        background: #eef7f3;
+        padding: 12px;
+        border-left: 5px solid #7fb3a6;
+        border-radius: 5px;
+        margin-top: 10px;
+        color: #2f4f4f;
+    }
+
+    ul {
+        line-height: 1.7;
+    }
+
+    b {
+        color: #1f3a5f;
+    }
+</style>
+
+
+</head>
+
+<body>
+
+<h1>TIC-TAC-TOE GAME USING MINIMAX</h1>
+
+<div class="section">
+<h2>1. Representation of Game States</h2>
+<p>
+The Tic-Tac-Toe board is represented as a <b>3×3 grid</b>.  
+Internally, the state is stored as a <b>one-dimensional array of 9 cells</b>.
+</p>
+<ul>
+<li><b>X</b> → Human player</li>
+<li><b>O</b> → AI agent</li>
+<li><b>Empty</b> → Available position</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>2. Terminal States</h2>
+<ul>
+<li><b>Win:</b> Any row, column, or diagonal has the same symbol</li>
+<li><b>Lose:</b> Opponent achieves a win</li>
+<li><b>Draw:</b> All cells filled and no winner</li>
+</ul>
+
+<p><b>Evaluation values:</b></p>
+<ul>
+<li>AI Win → <b style="color:green;">+10</b></li>
+<li>Human Win → <b style="color:red;">−10</b></li>
+<li>Draw → <b>0</b></li>
+</ul>
+</div>
+
+<div class="section">
+<h2>3. Minimax Algorithm</h2>
+<p>
+Minimax is a decision-making algorithm for two-player, zero-sum games.
+</p>
+<ul>
+<li>AI is the <b>Maximizer</b></li>
+<li>Human is the <b>Minimizer</b></li>
+</ul>
+<p>
+The algorithm explores all possible future game states and chooses the move
+that guarantees the <b>best possible outcome</b> for the AI.
+</p>
+</div>
+
+<div class="section">
+<h2>4. Game Implementation</h2>
+<ul>
+<li><b>HTML</b> – User Interface</li>
+<li><b>JavaScript</b> – Game logic and Minimax algorithm</li>
+</ul>
+</div>
+
+<div class="section">
+<h2>5. Simulation: Human vs AI</h2>
+
+<div class="board" id="board"></div>
+<p class="info" id="status">Your turn (X)</p>
+
+<div class="note">
+The AI evaluates all possible moves using Minimax and always selects
+the optimal move.
+</div>
+</div>
+
+<div class="section">
+<h2>6. Optimal Play Guarantee</h2>
+<p>
+Since Minimax explores all possible game states:
+</p>
+<ul>
+<li>The AI <b>never loses</b></li>
+<li>The worst outcome is a <b>draw</b></li>
+<li>Thus, the AI always plays <b>optimally</b></li>
+</ul>
+</div>
+
+<script>
+const board = Array(9).fill("");
+const human = "X";
+const ai = "O";
+const statusText = document.getElementById("status");
+const boardDiv = document.getElementById("board");
+
+const wins = [
+    [0,1,2],[3,4,5],[6,7,8],
+    [0,3,6],[1,4,7],[2,5,8],
+    [0,4,8],[2,4,6]
+];
+
+function drawBoard() {
+    boardDiv.innerHTML = "";
+    board.forEach((cell, i) => {
+        const btn = document.createElement("button");
+        btn.innerText = cell;
+        btn.onclick = () => humanMove(i);
+        boardDiv.appendChild(btn);
+    });
+}
+
+function humanMove(i) {
+    if(board[i] === "" && !checkResult(board)) {
+        board[i] = human;
+        drawBoard();
+        if(!checkResult(board)) {
+            aiMove();
+        }
+    }
+}
+
+function aiMove() {
+    let bestScore = -Infinity;
+    let move;
+    for(let i=0;i<9;i++) {
+        if(board[i] === "") {
+            board[i] = ai;
+            let score = minimax(board, false);
+            board[i] = "";
+            if(score > bestScore) {
+                bestScore = score;
+                move = i;
+            }
+        }
+    }
+    board[move] = ai;
+    drawBoard();
+    checkResult(board);
+}
+
+function minimax(state, isMax) {
+    let result = evaluate(state);
+    if(result !== null) return result;
+
+    if(isMax) {
+        let best = -Infinity;
+        for(let i=0;i<9;i++) {
+            if(state[i] === "") {
+                state[i] = ai;
+                best = Math.max(best, minimax(state, false));
+                state[i] = "";
+            }
+        }
+        return best;
+    } else {
+        let best = Infinity;
+        for(let i=0;i<9;i++) {
+            if(state[i] === "") {
+                state[i] = human;
+                best = Math.min(best, minimax(state, true));
+                state[i] = "";
+            }
+        }
+        return best;
+    }
+}
+
+function evaluate(state) {
+    for(let p of wins) {
+        let [a,b,c] = p;
+        if(state[a] && state[a] === state[b] && state[a] === state[c]) {
+            statusText.innerText = state[a] + " wins!";
+            return state[a] === ai ? 10 : -10;
+        }
+    }
+    if(!state.includes("")) {
+        statusText.innerText = "Draw!";
+        return 0;
+    }
+    return null;
+}
+
+function checkResult(state) {
+    return evaluate(state) !== null;
+}
+
+drawBoard();
+</script>
+
+</body>
+</html>
